@@ -4,7 +4,7 @@ namespace Wexample\SymfonyFilestate\Service\Rule;
 
 class RepositoryRule extends AbstractRule
 {
-    private const ABSTRACT_REPOSITORY_IMPORT = "use Wexample\\SymfonyHelpers\\Repository\\AbstractRepository;\n";
+    private const ABSTRACT_REPOSITORY_CLASS = 'Wexample\\SymfonyHelpers\\Repository\\AbstractRepository';
 
     private const MANAGER_REGISTRY_IMPORT = "use Doctrine\\Persistence\\ManagerRegistry;\n";
 
@@ -38,7 +38,7 @@ class RepositoryRule extends AbstractRule
         string $content,
         string $className
     ): string {
-        $content = $this->addImport($content, self::ABSTRACT_REPOSITORY_IMPORT);
+        $content = $this->importClass($content, self::ABSTRACT_REPOSITORY_CLASS);
 
         $content = preg_replace(
             '/\bclass\s+'.preg_quote($className, '/').'\s+extends\s+ServiceEntityRepository\b/m',
@@ -135,34 +135,6 @@ PHP);
             $content,
             self::SERVICE_ENTITY_REPOSITORY_IMPORT,
             'ServiceEntityRepository'
-        );
-    }
-
-    private function addImport(
-        string $content,
-        string $importLine
-    ): string {
-        if (str_contains($content, $importLine)) {
-            return $content;
-        }
-
-        // Joining the existing block keeps the file sortable by php-cs-fixer.
-        if (preg_match_all('/^use\s+[^;]+;\n/m', $content, $matches, PREG_OFFSET_CAPTURE)) {
-            $lastImport = end($matches[0]);
-
-            return substr_replace(
-                $content,
-                $importLine,
-                $lastImport[1] + strlen($lastImport[0]),
-                0
-            );
-        }
-
-        return preg_replace(
-            '/^namespace\s+[^;]+;\n/m',
-            "$0\n".$importLine,
-            $content,
-            1
         );
     }
 

@@ -2,7 +2,7 @@
 
 namespace Wexample\SymfonyFilestate\Service\Rule;
 
-class RepositoryManipulatorTraitRule extends AbstractRule
+class RepositoryManipulatorTraitRule extends AbstractRepositoryRule
 {
     public static function getName(): string
     {
@@ -46,21 +46,6 @@ class RepositoryManipulatorTraitRule extends AbstractRule
         );
     }
 
-    private function resolveEntityShortName(
-        string $content,
-        string $className
-    ): ?string {
-        if (preg_match('/getEntityClassName\(\)\s*:\s*string\s*\{\s*return\s+(\w+)::class/s', $content, $matches)) {
-            return $matches[1];
-        }
-
-        if (preg_match('/^(\w+)Repository$/', $className, $matches)) {
-            return $matches[1];
-        }
-
-        return null;
-    }
-
     private function importTrait(
         string $content,
         string $traitShortName
@@ -75,28 +60,7 @@ class RepositoryManipulatorTraitRule extends AbstractRule
             'Entity\\Traits\\Manipulator',
             $matches[1]
         );
-        $importLine = 'use '.$traitNamespace.'\\'.$traitShortName.";\n";
 
-        if (str_contains($content, $importLine)) {
-            return $content;
-        }
-
-        if (preg_match_all('/^use\s+[^;]+;\n/m', $content, $imports, PREG_OFFSET_CAPTURE)) {
-            $lastImport = end($imports[0]);
-
-            return substr_replace(
-                $content,
-                $importLine,
-                $lastImport[1] + strlen($lastImport[0]),
-                0
-            );
-        }
-
-        return preg_replace(
-            '/^namespace\s+[^;]+;\n/m',
-            "$0\n".$importLine,
-            $content,
-            1
-        );
+        return $this->importClass($content, $traitNamespace.'\\'.$traitShortName);
     }
 }

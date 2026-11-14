@@ -2,7 +2,7 @@
 
 namespace Wexample\SymfonyFilestate\Service\Rule;
 
-class RepositoryCreateNewMethodRule extends AbstractRule
+class RepositoryCreateNewMethodRule extends AbstractRepositoryRule
 {
     public static function getName(): string
     {
@@ -44,21 +44,6 @@ PHP;
         return preg_replace('/\n}\s*$/', $glue.$method."\n}\n", $content, 1);
     }
 
-    private function resolveEntityShortName(
-        string $content,
-        string $className
-    ): ?string {
-        if (preg_match('/getEntityClassName\(\)\s*:\s*string\s*\{\s*return\s+(\w+)::class/s', $content, $matches)) {
-            return $matches[1];
-        }
-
-        if (preg_match('/^(\w+)Repository$/', $className, $matches)) {
-            return $matches[1];
-        }
-
-        return null;
-    }
-
     private function importEntity(
         string $content,
         string $entityShortName
@@ -73,24 +58,7 @@ PHP;
 
         // Entities live next to their repositories, one namespace aside.
         $entityNamespace = preg_replace('/Repository$/', 'Entity', $matches[1]);
-        $importLine = 'use '.$entityNamespace.'\\'.$entityShortName.";\n";
 
-        if (preg_match_all('/^use\s+[^;]+;\n/m', $content, $imports, PREG_OFFSET_CAPTURE)) {
-            $lastImport = end($imports[0]);
-
-            return substr_replace(
-                $content,
-                $importLine,
-                $lastImport[1] + strlen($lastImport[0]),
-                0
-            );
-        }
-
-        return preg_replace(
-            '/^namespace\s+[^;]+;\n/m',
-            "$0\n".$importLine,
-            $content,
-            1
-        );
+        return $this->importClass($content, $entityNamespace.'\\'.$entityShortName);
     }
 }

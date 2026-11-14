@@ -6,7 +6,7 @@ namespace Wexample\SymfonyFilestate\Service\Rule;
  * `saveNew{X}()` is served by AbstractRepository::__call, so no signature is
  * visible to an IDE: the docblock is where it gets declared.
  */
-class RepositorySaveNewAnnotationRule extends AbstractRule
+class RepositorySaveNewAnnotationRule extends AbstractRepositoryRule
 {
     public static function getName(): string
     {
@@ -48,21 +48,6 @@ class RepositorySaveNewAnnotationRule extends AbstractRule
             $entityShortName,
             $annotation
         );
-    }
-
-    private function resolveEntityShortName(
-        string $content,
-        string $className
-    ): ?string {
-        if (preg_match('/getEntityClassName\(\)\s*:\s*string\s*\{\s*return\s+(\w+)::class/s', $content, $matches)) {
-            return $matches[1];
-        }
-
-        if (preg_match('/^(\w+)Repository$/', $className, $matches)) {
-            return $matches[1];
-        }
-
-        return null;
     }
 
     private function readCreateNewArguments(
