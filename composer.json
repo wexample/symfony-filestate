@@ -3,7 +3,7 @@
   "description": "Rectification rules queried by the Python filestate package",
   "type": "library",
   "license": "MIT",
-  "version": "5.2.0",
+  "version": "5.2.1",
   "autoload": {
     "psr-4": {
       "Wexample\\SymfonyFilestate\\": "src/"
@@ -22,7 +22,7 @@
   ],
   "require": {
     "php": ">=8.5",
-    "wexample/symfony-helpers": ">=19.3.0"
+    "wexample/symfony-helpers": ">=20.0.0"
   },
   "require-dev": {
     "phpunit/phpunit": "^13"
