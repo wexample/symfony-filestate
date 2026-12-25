@@ -35,7 +35,17 @@ class RectifyService
                 continue;
             }
 
-            $original = file_get_contents($path);
+            $original = @file_get_contents($path);
+
+            // There, and not to be read: said, and left out. Taken for an
+            // empty file, it would be given back as its own rectified
+            // content, for the writer to empty it.
+            if ($original === false) {
+                $violations[] = 'unreadable_file: '.$path;
+
+                continue;
+            }
+
             $content = $original;
 
             foreach ($rules as $rule) {
